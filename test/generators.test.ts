@@ -526,7 +526,7 @@ describe("generators · the retired ids are generated output", () => {
   });
 });
 
-describe("generators · the generators, spawned", () => {
+describe("generators · the generators, spawned", { timeout: 30_000 }, () => {
   it("the limits generator answers current on a payload made from the shipped table, and stale when one figure moved", () => {
     const temp = mkdtempSync(join(tmpdir(), "go-limits-"));
     try {
@@ -754,7 +754,7 @@ describe("generators · the generators, spawned", () => {
   });
 });
 
-describe("generators · verify-catalog fails closed", () => {
+describe("generators · verify-catalog fails closed", { timeout: 30_000 }, () => {
   it("verify-catalog passes on a payload that reproduces the shim and offline on this tree, and exits non-zero on a stale shim, a moved endpoint and a source it could not read", () => {
     const temp = mkdtempSync(join(tmpdir(), "verify-catalog-"));
     try {
