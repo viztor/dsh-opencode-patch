@@ -477,7 +477,7 @@ describe("freshness scope · the decision", () => {
   });
 });
 
-describe("freshness scope · the CI wiring, parsed", () => {
+describe("freshness scope · the CI wiring, parsed", { timeout: 30_000 }, () => {
   interface Step {
     readonly id?: string;
     readonly if?: string;

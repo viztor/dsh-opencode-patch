@@ -754,68 +754,77 @@ describe("generators · the generators, spawned", { timeout: 30_000 }, () => {
   });
 });
 
-describe("generators · verify-catalog fails closed", { timeout: 30_000 }, () => {
-  it("verify-catalog passes on a payload that reproduces the shim and offline on this tree, and exits non-zero on a stale shim, a moved endpoint and a source it could not read", () => {
-    const temp = mkdtempSync(join(tmpdir(), "verify-catalog-"));
-    try {
-      const file = join(temp, "api.json");
-      writeFileSync(
-        file,
-        JSON.stringify(
-          payload({ go: [{ id: "made-up-go" }], zen: [{ id: "made-up-zen" }] })
-        )
-      );
-      const behind = runScript("verify-catalog.ts", ["--from", file]);
-      expect(behind.status, behind.stderr).toBe(1);
-      expect(behind.stdout).toContain("shim is stale");
-      expect(behind.stdout).toContain("FAILED:");
+describe(
+  "generators · verify-catalog fails closed",
+  { timeout: 30_000 },
+  () => {
+    it("verify-catalog passes on a payload that reproduces the shim and offline on this tree, and exits non-zero on a stale shim, a moved endpoint and a source it could not read", () => {
+      const temp = mkdtempSync(join(tmpdir(), "verify-catalog-"));
+      try {
+        const file = join(temp, "api.json");
+        writeFileSync(
+          file,
+          JSON.stringify(
+            payload({
+              go: [{ id: "made-up-go" }],
+              zen: [{ id: "made-up-zen" }],
+            })
+          )
+        );
+        const behind = runScript("verify-catalog.ts", ["--from", file]);
+        expect(behind.status, behind.stderr).toBe(1);
+        expect(behind.stdout).toContain("shim is stale");
+        expect(behind.stdout).toContain("FAILED:");
 
-      // The known answer: check 1 passes on a payload that reproduces the
-      // shim, and fails on the same ids with one endpoint moved, which the
-      // old rule (id sets) called current.
-      const same = join(temp, "same.json");
-      writeFileSync(same, JSON.stringify(registryOf(SHIPPED)));
-      const current = runScript("verify-catalog.ts", ["--from", same]);
-      expect(current.status, current.stdout).toBe(0);
-      expect(current.stdout).toMatch(
-        /^ {2}ok {4}zen: \d+ and go: \d+ models, and both planes' endpoints, match the registry$/mu
-      );
-      expect(current.stdout).toContain("PASS:");
-      for (const [name, moved] of [
-        ["plane", planeMoved()],
-        ["family", familyMoved()],
-      ] as const) {
-        const path = join(temp, `${name}-moved.json`);
-        writeFileSync(path, JSON.stringify(registryOf(moved)));
-        const run = runScript("verify-catalog.ts", ["--from", path]);
-        expect(run.status, `${name}: ${run.stdout}`).toBe(1);
-        expect(run.stdout, name).toContain("shim is stale");
-        expect(run.stdout, name).toContain("FAILED:");
+        // The known answer: check 1 passes on a payload that reproduces the
+        // shim, and fails on the same ids with one endpoint moved, which the
+        // old rule (id sets) called current.
+        const same = join(temp, "same.json");
+        writeFileSync(same, JSON.stringify(registryOf(SHIPPED)));
+        const current = runScript("verify-catalog.ts", ["--from", same]);
+        expect(current.status, current.stdout).toBe(0);
+        expect(current.stdout).toMatch(
+          /^ {2}ok {4}zen: \d+ and go: \d+ models, and both planes' endpoints, match the registry$/mu
+        );
+        expect(current.stdout).toContain("PASS:");
+        for (const [name, moved] of [
+          ["plane", planeMoved()],
+          ["family", familyMoved()],
+        ] as const) {
+          const path = join(temp, `${name}-moved.json`);
+          writeFileSync(path, JSON.stringify(registryOf(moved)));
+          const run = runScript("verify-catalog.ts", ["--from", path]);
+          expect(run.status, `${name}: ${run.stdout}`).toBe(1);
+          expect(run.stdout, name).toContain("shim is stale");
+          expect(run.stdout, name).toContain("FAILED:");
+        }
+
+        const unread = runScript("verify-catalog.ts", [
+          "--from",
+          join(temp, "missing.json"),
+        ]);
+        expect(unread.status, unread.stderr).toBe(1);
+        expect(unread.stdout).toContain("not read");
+        expect(unread.stdout).toContain("FAILED:");
+      } finally {
+        rmSync(temp, { force: true, recursive: true });
       }
 
-      const unread = runScript("verify-catalog.ts", [
-        "--from",
-        join(temp, "missing.json"),
-      ]);
-      expect(unread.status, unread.stderr).toBe(1);
-      expect(unread.stdout).toContain("not read");
-      expect(unread.stdout).toContain("FAILED:");
-    } finally {
-      rmSync(temp, { force: true, recursive: true });
-    }
-
-    const offline = runScript("verify-catalog.ts", ["--offline"]);
-    expect(offline.status, offline.stderr).toBe(0);
-    expect(offline.stdout).toMatch(
-      /^ {2}skip {2}registry not asked \(--offline\)/mu
-    );
-    expect(offline.stdout).toMatch(/^ {2}ok {4}opencode: exactly the/mu);
-    expect(offline.stdout).toMatch(/^ {2}ok {4}opencode-go: exactly the/mu);
-    expect(offline.stdout).toMatch(/^ {2}ok {4}every catalog model \(\d+\)/mu);
-    expect(offline.stdout).toMatch(/^ {2}ok {4}every free model gets/mu);
-    expect(offline.stdout).toContain("PASS:");
-  });
-});
+      const offline = runScript("verify-catalog.ts", ["--offline"]);
+      expect(offline.status, offline.stderr).toBe(0);
+      expect(offline.stdout).toMatch(
+        /^ {2}skip {2}registry not asked \(--offline\)/mu
+      );
+      expect(offline.stdout).toMatch(/^ {2}ok {4}opencode: exactly the/mu);
+      expect(offline.stdout).toMatch(/^ {2}ok {4}opencode-go: exactly the/mu);
+      expect(offline.stdout).toMatch(
+        /^ {2}ok {4}every catalog model \(\d+\)/mu
+      );
+      expect(offline.stdout).toMatch(/^ {2}ok {4}every free model gets/mu);
+      expect(offline.stdout).toContain("PASS:");
+    });
+  }
+);
 
 describe("generators · verify-session-band fails when it should", () => {
   it("verify-session-band's verdict fails when the derivation leaves the band, and the script prints it", () => {
