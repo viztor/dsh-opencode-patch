@@ -153,7 +153,7 @@ describe("plane table · a decorated turn is billed to its route's plane, relays
         usageStream()
       );
       for await (const _chunk of result as AsyncGenerator) {
-        void _chunk;
+        // drain the stream so the hook records usage
       }
       return getSessionUsage(sessionId)?.costByPlane;
     };
