@@ -139,7 +139,7 @@
   "engines": {
     "node": ">=24"
   },
-  "packageManager": "pnpm@12.23.0",
+  "packageManager": "pnpm@12.26.0",
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"
