@@ -205,10 +205,10 @@ export const patchFetch = (
     // and the conversation replaces an AUTH failure's message with "API key is
     // invalid" (both channels' `dsh-client-ui-chat`), so on the planes
     // `PlaneAdapter` finishes the gateway's typed refusals as `FREE_TIER` or
-    // `MODEL_UNAVAILABLE` with these words, and this status except on
-    // Google-protocol models, whose failure text carries none
-    // (`src/utils/gateway-refusal.ts`). pi-ai's own routes keep the bridge's
-    // reading.
+    // `MODEL_UNAVAILABLE` with these words, and this status where the bridge
+    // carries it (alpha's does on Google too; rc's leaves a Google failure
+    // without one) (`src/utils/gateway-refusal.ts`). pi-ai's own routes keep
+    // the bridge's reading.
     //
     // Measured 403 shapes on this gateway, none of them about a credential:
     //   FreeTierError  "…can only be used from within OpenCode…"

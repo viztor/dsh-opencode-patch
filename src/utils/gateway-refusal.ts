@@ -26,9 +26,12 @@
  * pi's text keeps the gateway's body on every protocol, around one of four
  * heads (pi 1.5.2, measured; pi 1.3.0 shares the path): completions
  * `403: {…}`, Responses `opencode API error (403): {…}`, Anthropic
- * `403 {…}`, and Google the body alone. Google's text carries no status, which
- * is pi's gap and not filled here (D26): such a refusal gets its code and no
- * status. The message is never changed.
+ * `403 {…}`, and Google the body alone. A Google refusal's TEXT carries no
+ * status on either bridge; the alpha line's `dsh-llm-pi-ai@0.2.3` sets the
+ * failure record's own `status` there (so this module keeps it), while rc's
+ * `0.2.2` bridge does not, which is pi's gap and not filled here (D26): on
+ * that channel such a refusal gets its code and no status. The message is
+ * never changed.
  *
  * @module dsh-opencode-patch/utils/gateway-refusal
  */

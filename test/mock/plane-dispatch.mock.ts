@@ -387,13 +387,15 @@ describe("plane dispatch · the legacy family and a route-level base", () => {
 
 describe("plane dispatch · the toggle model's Off and On (D1)", () => {
   // One toggle model per protocol the shipped catalog has one for: Anthropic
-  // on each plane, and completions in a disabling dialect (pi files Zen
-  // kimi-k2.6 with one). The catalog has no toggle model on Responses or
-  // Google, so neither is exercised here. The picker's Off is `off` and its
-  // On is `high` (D1); each body is asserted whole, so an On that sent no
-  // reasoning, or the wrong field, is red.
+  // on each plane. A completions bare toggle offers Off only where pi files a
+  // disabling dialect, and pi 1.8.0 files none on Zen or Go — the model that
+  // used to carry one (`kimi-k2.6`) is no longer in pi's opencode catalog at
+  // all — so the recorded completions case is the one below this block, and
+  // the explicit-disable dialect is the `none` effort list's. The catalog has
+  // no toggle model on Responses or Google, so neither is exercised here. The
+  // picker's Off is `off` and its On is `high` (D1); each body is asserted
+  // whole, so an On that sent no reasoning, or the wrong field, is red.
   it.each([
-    ["opencode", "kimi-k2.6", "openai-completions", { type: "enabled" }],
     [
       "opencode",
       "qwen3.5-plus",
@@ -441,6 +443,35 @@ describe("plane dispatch · the toggle model's Off and On (D1)", () => {
       ]);
     }
   );
+
+  // The pi-catalog change, recorded rather than skipped: pi 1.6.0 filed Zen
+  // kimi-k2.6 with a disabling completions dialect, which is what offered the
+  // picker's Off; pi 1.8.0 does not file the model at all, and no Zen
+  // completions model left carries a disabling dialect, so on both channels
+  // the picker offers only On. Nothing can send an explicit disable on this
+  // protocol without one, and the plugin does not invent one.
+  it("opencode kimi-k2.6 (openai-completions) offers only On: pi 1.8.0 files no disabling dialect for it", async () => {
+    const llm = await mount({
+      opencode: {
+        apiKeyEnv: "OPENCODE_API_KEY",
+        models: [{ id: "kimi-k2.6" }],
+      },
+    });
+    const info = (await llm.resolveModelInfo("opencode", "kimi-k2.6")) as {
+      reasoning?: { efforts?: { id: string; name: string }[] };
+    };
+    expect(info.reasoning?.efforts).toEqual([{ id: "high", name: "On" }]);
+    const before = gateway.requests.length;
+    await turn(llm, "opencode", "kimi-k2.6", { reasoningEffort: "high" });
+    const [request] = gateway.requests.slice(before);
+    expect(request?.path).toBe(
+      MODERN_PATH("opencode", "openai-completions", "kimi-k2.6")
+    );
+    expect(
+      (request?.body as { reasoning_effort?: unknown } | undefined)
+        ?.reasoning_effort
+    ).toBe("high");
+  });
 });
 
 describe("plane dispatch · a completions model whose effort list names none (D1)", () => {

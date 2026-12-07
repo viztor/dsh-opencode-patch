@@ -250,20 +250,30 @@ describe("host bump · pi, the cordis peer and the dist-tag", () => {
 
   it("a value both channels share and both plans move apart is left for review in both, never rewritten to one channel's", () => {
     // Both bridges move their pi range on one night, to different ranges.
+    // The shared starting point is constructed: today the channels' bridges
+    // declare different pi ranges (alpha's moved to `^1.8.0`), so the
+    // scenario takes the value both README paragraphs used to share —
+    // alpha's, which the paragraph still names — for both records.
+    const shared = {
+      piFloor: CHANNELS.alpha.piFloor,
+      piRange: CHANNELS.alpha.piRange,
+    };
     const apart = {
       alpha: { piFloor: "1.6.0", piRange: "^1.6.0" },
       rc: { piFloor: "1.7.0", piRange: "^1.7.0" },
     } as const;
-    expect(CHANNELS.alpha.piRange).toBe(CHANNELS.rc.piRange);
-    expect(CHANNELS.alpha.piFloor).toBe(CHANNELS.rc.piFloor);
+    const before = (channel: Channel): typeof CHANNELS.alpha => ({
+      ...CHANNELS[channel],
+      ...shared,
+    });
     const plans = (["alpha", "rc"] as const).map((channel): BumpPlan => ({
       channel,
-      from: CHANNELS[channel],
+      from: before(channel),
       kind: "range",
       moved: ["piRange", "piFloor"],
       needsFloorCells: true,
       notes: [],
-      to: { ...CHANNELS[channel], ...apart[channel] },
+      to: { ...before(channel), ...apart[channel] },
     }));
     const readmes = (
       [
@@ -274,7 +284,8 @@ describe("host bump · pi, the cordis peer and the dist-tag", () => {
     // Known answer: the shared values are in the policy paragraph, so the
     // case below has something it could wrongly rewrite.
     for (const { file, text } of readmes) {
-      expect(text, file).toContain(`\`${CHANNELS.alpha.piRange}\``);
+      expect(text, file).toContain(`\`${shared.piRange}\``);
+      expect(text, file).toContain(`\`${shared.piFloor}\``);
     }
     const edited = applyBumpTexts(
       {
@@ -283,13 +294,13 @@ describe("host bump · pi, the cordis peer and the dist-tag", () => {
         records: read("test/support/host-versions.ts"),
       },
       plans,
-      CHANNELS
+      { alpha: before("alpha"), rc: before("rc") }
     );
     expect(edited.readmes).toStrictEqual(readmes);
     // Every shared value the paragraphs name is left for review, for each
     // channel that moved it.
     const named = (["piRange", "piFloor"] as const).filter((field) =>
-      readmes.some(({ text }) => text.includes(`\`${CHANNELS.alpha[field]}\``))
+      readmes.some(({ text }) => text.includes(`\`${shared[field]}\``))
     );
     expect(named).toContain("piRange");
     expect(edited.unresolved).toStrictEqual({ alpha: named, rc: named });
@@ -316,7 +327,7 @@ describe("host bump · pi, the cordis peer and the dist-tag", () => {
           records: read("test/support/host-versions.ts"),
         },
         plans.toReversed(),
-        CHANNELS
+        { alpha: before("alpha"), rc: before("rc") }
       ).readmes
     ).toStrictEqual(readmes);
   });
@@ -372,32 +383,28 @@ describe("host bump · pi, the cordis peer and the dist-tag", () => {
   });
 
   it("each README value is decided against the paragraph as it was: a floor that catches up to the old pi is written once, never rewritten again as pi", () => {
-    // Both bridges raise their pi floor to the pi the records hold today
-    // while a newer pi publishes. piFloor's new value is pi's OLD one, and
-    // pi is decided after piFloor, so a rewrite that reads the paragraph as
+    // Both bridges raise their pi floor to the pi the records held while a
+    // newer pi publishes. piFloor's new value is pi's OLD one, and pi is
+    // decided after piFloor, so a rewrite that reads the paragraph as
     // already edited moves the floor it just wrote on to the new pi.
-    const newerPi = semver.inc(CHANNELS.alpha.pi, "patch") ?? "";
-    const raised = {
-      pi: newerPi,
-      piFloor: CHANNELS.alpha.pi,
-      piRange: `^${CHANNELS.alpha.pi}`,
-    };
-    expect(CHANNELS.rc.pi).toBe(CHANNELS.alpha.pi);
+    //
+    // The text is synthetic on purpose: today alpha's floor IS its newest pi
+    // (both `1.8.0`), so the real README names the very value a resolved-pi
+    // move starts from, which is the collision this case is about.
+    const from = { pi: "1.6.0", piFloor: "1.3.0", piRange: "^1.3.0" };
+    const raised = { pi: "1.6.1", piFloor: "1.6.0", piRange: "^1.6.0" };
     const plans = (["alpha", "rc"] as const).map((channel): BumpPlan => ({
       channel,
-      from: CHANNELS[channel],
+      from: { ...CHANNELS[channel], ...from },
       kind: "range",
       moved: ["piRange", "piFloor", "pi"],
       needsFloorCells: true,
       notes: [],
       to: { ...CHANNELS[channel], ...raised },
     }));
-    const readmes = (
-      [
-        ["README.md", "**Support policy.**"],
-        ["README.zh-CN.md", "**支持策略。**"],
-      ] as const
-    ).map(([file, marker]) => ({ file, marker, text: read(file) }));
+    const marker = "**Support policy.**";
+    const text = `${marker} Both channels admit pi \`${from.piRange}\` at floor \`${from.piFloor}\` today.\n`;
+    const readmes = [{ file: "README.md", marker, text }];
     const texts = {
       manifest: read("package.json"),
       readmes,
@@ -405,32 +412,24 @@ describe("host bump · pi, the cordis peer and the dist-tag", () => {
     };
     // Known answer: the paragraphs name the floor and the range, and not the
     // resolved pi, so the old pi is nothing the rewrite may touch.
-    for (const { file, text } of readmes) {
-      expect(text, file).toContain(`\`${CHANNELS.alpha.piFloor}\``);
-      expect(text, file).toContain(`\`${CHANNELS.alpha.piRange}\``);
-      expect(text, file).not.toContain(`\`${CHANNELS.alpha.pi}\``);
-      expect(text, file).not.toContain(`\`${raised.pi}\``);
-    }
+    expect(text).toContain(`\`${from.piFloor}\``);
+    expect(text).toContain(`\`${from.piRange}\``);
+    expect(text).not.toContain(`\`${from.pi}\``);
+    expect(text).not.toContain(`\`${raised.pi}\``);
     // What the edit should be: the policy paragraph and the one after it,
     // each value replaced once, from the text as it was.
-    const expected = readmes.map((readme) => {
-      const lines = readme.text.split("\n");
-      const policy = lines.findIndex((line) => line.startsWith(readme.marker));
-      const next = lines.findIndex(
-        (line, index) => index > policy && line !== ""
-      );
-      for (const index of [policy, next]) {
-        lines[index] = (lines[index] ?? "")
-          .replaceAll(`\`${CHANNELS.alpha.piRange}\``, `\`${raised.piRange}\``)
-          .replaceAll(`\`${CHANNELS.alpha.piFloor}\``, `\`${raised.piFloor}\``);
-      }
-      return { ...readme, text: lines.join("\n") };
-    });
+    const expected = [
+      {
+        file: "README.md",
+        marker,
+        text: `${marker} Both channels admit pi \`${raised.piRange}\` at floor \`${raised.piFloor}\` today.\n`,
+      },
+    ];
     for (const order of [plans, plans.toReversed()]) {
       const edited = applyBumpTexts(texts, order, CHANNELS);
       expect(edited.readmes).toStrictEqual(expected);
-      for (const { text } of edited.readmes) {
-        expect(text).not.toContain(`\`${raised.pi}\``);
+      for (const { text: each } of edited.readmes) {
+        expect(each).not.toContain(`\`${raised.pi}\``);
       }
       expect(edited.unresolved).toStrictEqual({ alpha: [], rc: [] });
     }
@@ -438,14 +437,14 @@ describe("host bump · pi, the cordis peer and the dist-tag", () => {
     // given, so pi (absent from it) is never written.
     const [alphaPlan] = plans as [BumpPlan, BumpPlan];
     const single = withReadmePolicy(
-      `**Support policy.** pi \`${CHANNELS.alpha.piFloor}\`.\n`,
-      "**Support policy.**",
+      `${marker} pi \`${from.piFloor}\`.\n`,
+      marker,
       alphaPlan.from,
       alphaPlan.to,
       { now: CHANNELS.rc, proposed: { ...CHANNELS.rc, ...raised } }
     );
     expect(single).toStrictEqual({
-      text: `**Support policy.** pi \`${raised.piFloor}\`.\n`,
+      text: `${marker} pi \`${raised.piFloor}\`.\n`,
       unresolved: [],
     });
   });
@@ -873,8 +872,10 @@ describe("host bump · the edits", () => {
         expect(line, file).toContain(`\`${NEXT_ALPHA.dsh}\``);
         expect(line, file).not.toContain(`\`${CHANNELS.alpha.dsh}\``);
       }
-      // A value both channels record is one sentence about both: which half
-      // moved is a reviewer's call, so it is left and named.
+      // The channels' bridges now declare different pi ranges (alpha's moved
+      // to `^1.8.0` with its 0.2.3 line), so the value is alpha's sentence's
+      // alone: the policy rewrites it and leaves rc's untouched. The case
+      // above covers a value both records hold.
       const range = withReadmePolicy(
         text,
         marker,
@@ -882,9 +883,10 @@ describe("host bump · the edits", () => {
         { ...CHANNELS.alpha, piRange: "^1.6.0" },
         { now: CHANNELS.rc, proposed: CHANNELS.rc }
       );
-      expect(CHANNELS.rc.piRange).toBe(CHANNELS.alpha.piRange);
-      expect(range.unresolved, file).toStrictEqual(["piRange"]);
-      expect(range.text, file).toBe(text);
+      expect(range.unresolved, file).toStrictEqual([]);
+      expect(range.text, file).toContain("`^1.6.0`");
+      expect(range.text, file).not.toContain(`\`${CHANNELS.alpha.piRange}\``);
+      expect(range.text, file).toContain(`\`${CHANNELS.rc.piRange}\``);
     }
   });
 

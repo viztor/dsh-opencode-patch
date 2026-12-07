@@ -674,8 +674,12 @@ describe(
         S0_TODAY.rows["opencode-go/gemini-4-argon"].sent
       );
       expect(requests[0]?.headers["x-goog-api-key"]).toBe("go-test-key".length);
-      // pi maps a Google 401 to its own code, not AUTH (as with pi alone).
-      expect(drained.finish).toEqual({ code: "PI_AI_ERROR", kind: "error" });
+      // How pi maps a Google 401 moved in 1.8.0 (its own code before, the
+      // host's AUTH after); the row carries this cell's measured answer.
+      expect(drained.finish).toEqual({
+        code: S0_TODAY.rows["opencode-go/gemini-4-argon"].finish,
+        kind: "error",
+      });
     });
 
     // Which Google thinking control a request carries is pi's own rule, never

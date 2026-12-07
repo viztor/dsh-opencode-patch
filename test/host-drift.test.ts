@@ -448,17 +448,17 @@ describe("host drift · the rules", () => {
             ...bridge,
             dependencies: {
               ...bridge?.dependencies,
-              [REGISTRY_PACKAGES.pi]: "^1.7.0",
+              [REGISTRY_PACKAGES.pi]: "^1.9.0",
             },
           },
         },
       },
-      pi: versions(CHANNELS.rc.pi, "1.7.0", "1.7.2"),
+      pi: versions(CHANNELS.rc.pi, "1.9.0", "1.9.2"),
     };
     expect(hostDrift({ rc: CHANNELS.rc }, moved)).toStrictEqual([
-      `rc: the bridge's pi range is ^1.7.0 on the registry; the record says ${CHANNELS.rc.piRange}`,
-      `rc: the pi range's floor is 1.7.0 on the registry; the record says ${CHANNELS.rc.piFloor}`,
-      `rc: the newest pi ^1.7.0 resolves is 1.7.2 on the registry; the record says ${CHANNELS.rc.pi}`,
+      `rc: the bridge's pi range is ^1.9.0 on the registry; the record says ${CHANNELS.rc.piRange}`,
+      `rc: the pi range's floor is 1.9.0 on the registry; the record says ${CHANNELS.rc.piFloor}`,
+      `rc: the newest pi ^1.9.0 resolves is 1.9.2 on the registry; the record says ${CHANNELS.rc.pi}`,
     ]);
   });
 
@@ -466,12 +466,12 @@ describe("host drift · the rules", () => {
     const registry = registryOf(CHANNELS);
     const lines = hostDrift(CHANNELS, {
       ...registry,
-      pi: versions(...Object.keys(registry.pi.versions ?? {}), "1.6.1"),
+      pi: versions(...Object.keys(registry.pi.versions ?? {}), "1.8.1"),
     });
     expect(lines).toHaveLength(2);
     for (const channel of ["alpha", "rc"] as Channel[]) {
       expect(lines).toContain(
-        `${channel}: the newest pi ${CHANNELS[channel].piRange} resolves is 1.6.1 on the registry; the record says ${CHANNELS[channel].pi}`
+        `${channel}: the newest pi ${CHANNELS[channel].piRange} resolves is 1.8.1 on the registry; the record says ${CHANNELS[channel].pi}`
       );
     }
   });
