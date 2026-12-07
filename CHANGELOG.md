@@ -6,6 +6,14 @@ This project is an evolution of [**`nobu121/dsh-opencode-session`**](https://git
 
 ---
 
+## [1.10.2](https://github.com/viztor/dsh-opencode-patch/compare/v1.10.1...v1.10.2) (2026-12-07)
+
+
+### Fixes
+
+* **deps:** support DSH 0.2.3-alpha.4 and re-measure pi-ai 1.8.0 ([aaf3674](https://github.com/viztor/dsh-opencode-patch/commit/aaf3674360b6dc8b94b81585bc82d1807d024e09))
+* **deps:** support DSH 0.2.3-alpha.4 and re-measure pi-ai 1.8.0 ([d6b6c1e](https://github.com/viztor/dsh-opencode-patch/commit/d6b6c1e9fa3315cb7507d9edd5b7f97408cb3f62))
+
 ## [1.10.1](https://github.com/viztor/dsh-opencode-patch/compare/v1.10.0...v1.10.1) (2026-11-25)
 
 
