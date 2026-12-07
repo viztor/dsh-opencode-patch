@@ -8,5 +8,8 @@
       "vitest.mock.config.ts"
     ]
   },
-  "ignoreDependencies": ["@deepseek-ai/cosmokit"]
+  "ignoreDependencies": [
+    "@deepseek-ai/cosmokit",
+    "@deepseek-ai/dsh-client-store"
+  ]
 }
