@@ -5,8 +5,10 @@
  * Pure: a failure record in, a reclassified copy or `undefined` out. The text
  * table is pi 1.5.2's, measured over loopback for each protocol: completions
  * opens `403: `, Responses `<provider> API error (403): `, Anthropic `403 `,
- * and Google carries the body alone, with no status (a pi gap the module does
- * not fill, D26).
+ * and Google carries the body alone, with no status in the text. A Google
+ * failure's own `status` field is kept where the bridge sets it (alpha's
+ * 0.2.3 does; rc's 0.2.2 does not), which the module reads before the text
+ * and does not invent (D26).
  *
  * @module test/gateway-refusal.test
  */

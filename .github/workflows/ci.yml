@@ -47,6 +47,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
       - run: pnpm run check
+      - name: Dead code (knip)
+        run: pnpm run check:dead-code
       - run: pnpm run build
       - run: node --experimental-strip-types scripts/check.ts
       # The default install's (alpha, newest pi) one unit run, with the

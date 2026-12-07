@@ -636,14 +636,12 @@ type PlaneIds = Readonly<Record<Plane, readonly string[]>>;
 /**
  * The declared S0 ids each cell's pi cannot place (its catalog does not
  * describe them, while the plugin's catalog still does), in declaration
- * order. pi 1.5 and 1.6 describe the two Go ones; no supported pi describes
- * Zen's.
+ * order. pi 1.5, 1.6 and 1.8 describe the two Go ones; no supported pi
+ * describes Zen's. alpha's floor pi is its newest (1.8.0), so that cell
+ * takes the `newest` expectation; rc's floor still runs pi 1.3.0.
  */
 export const PI_GAPS_BY_CELL: Readonly<Record<HostCell, PlaneIds>> = {
-  "alpha-floor": {
-    opencode: ["gpt-5.3-codex-spark"],
-    "opencode-go": ["gemini-4-argon", "minimax-m3.1-flash"],
-  },
+  "alpha-floor": { opencode: ["gpt-5.3-codex-spark"], "opencode-go": [] },
   newest: { opencode: ["gpt-5.3-codex-spark"], "opencode-go": [] },
   "rc-floor": {
     opencode: ["gpt-5.3-codex-spark"],
@@ -711,6 +709,16 @@ export const PI_AI_DEFAULTS: Readonly<
 };
 
 /**
+ * How a Google-protocol turn that the gateway answers 401 finishes, by
+ * channel: the BRIDGE decides it, not pi. `dsh-llm-pi-ai@0.2.3-alpha.4` maps
+ * that 401 to the host's `AUTH`; rc's `0.2.2-rc.5` bridge still maps it to
+ * pi's own `PI_AI_ERROR` (measured on both channels' newest cells, same pi
+ * 1.8.0). Pinned by the F10 case in `test/host-characterization.test.ts`.
+ */
+const googleUnauthorizedFinish = (channel: Channel): string =>
+  channel === "alpha" ? "AUTH" : "PI_AI_ERROR";
+
+/**
  * What the plugin does with each characterized model, measured in tier B
  * with {@link CHARACTERIZED_PROFILE} and a key stored for each plane on every
  * host cell ({@link HostCell}), and shared with the binary e2e so the two
@@ -724,7 +732,7 @@ export const PI_AI_DEFAULTS: Readonly<
  * endpoint-family part of a wire facet, re-tagging each one it moves and
  * naming it in its PR body. The plugin builds every model itself,
  * so one table serves every cell; a cell's table differs only where the
- * host's own pi or pi-ai decides ({@link S0_TODAY_BY_CELL}).
+ * channel's `@deepseek-ai` cluster decides ({@link S0_TODAY_BY_CELL}).
  *
  * `context` and `efforts` follow D17 and D1: the user's row first (Zen
  * gpt-5.3-codex-spark's 400000), then the bundled catalog
@@ -779,7 +787,7 @@ const s0PluginFor = (channel: Channel) =>
           context: 1_048_576,
           efforts: ["low", "medium", "high"],
         },
-        finish: "PI_AI_ERROR",
+        finish: googleUnauthorizedFinish(channel),
         sent: [
           `${ZEN}/inference/google/v1beta/models/gemini-3.8-flash:streamGenerateContent?alt=sse`,
         ],
@@ -830,7 +838,7 @@ const s0PluginFor = (channel: Channel) =>
       "opencode-go/gemini-4-argon": {
         callConfig: "ok",
         info: { context: 1_048_576, efforts: ["low", "medium", "high"] },
-        finish: "PI_AI_ERROR",
+        finish: googleUnauthorizedFinish(channel),
         sent: [
           `${ZEN}/inference/go/google/v1beta/models/gemini-4-argon:streamGenerateContent?alt=sse`,
         ],
@@ -877,12 +885,12 @@ export interface S0Table {
 /**
  * Every cell's table, for a case that checks them all. Since P-R1 the plugin
  * places, describes and routes every declared id itself, from its own catalog
- * and endpoint table, so no cell's pi moves a facet: a cell's table is its
- * channel's ({@link s0PluginFor}), which differs from the other channel's only
- * where pi-ai decides (its defaults for the catalog-unknown id). `newest` is
- * either channel's default install, so it is the selected channel's table;
- * a fixture case in `test/host-characterization.test.ts` holds the cells to
- * one key set.
+ * and endpoint table, so only two facets follow the `@deepseek-ai` cluster: a
+ * Google turn's 401 finish ({@link googleUnauthorizedFinish}, moved in the
+ * alpha line's bridge) and pi-ai's defaults for the catalog-unknown id
+ * ({@link PI_AI_DEFAULTS}). `newest` is either channel's default install, so
+ * it is the selected channel's table; a fixture case in
+ * `test/host-characterization.test.ts` holds the cells to one key set.
  */
 export const S0_TODAY_BY_CELL: Readonly<Record<HostCell, S0Table>> = {
   "alpha-floor": s0PluginFor("alpha"),

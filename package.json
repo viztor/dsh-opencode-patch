@@ -70,6 +70,8 @@
     "catalog:verify:probe": "node --experimental-strip-types scripts/verify-catalog.ts --probe",
     "limits:shim": "node --experimental-strip-types scripts/generate-go-limits.ts",
     "check": "vp check --deny-warnings",
+    "check:dead-code": "knip --include files,dependencies",
+    "knip:audit": "knip --include exports,types --no-exit-code",
     "clean": "rm -rf lib",
     "format": "vp fmt --check",
     "format:fix": "vp fmt --write",
@@ -91,39 +93,40 @@
     "version:major": "vp pm version major --no-git-checks"
   },
   "dependencies": {
-    "@deepseek-ai/schemastery": "3.20.0-alpha.1"
+    "@deepseek-ai/schemastery": "3.20.0-alpha.3"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "4.2.0-alpha.1",
-    "@deepseek-ai/cordis-plugin-group": "1.2.0-alpha.1",
-    "@deepseek-ai/cordis-plugin-include": "1.2.0-alpha.1",
-    "@deepseek-ai/cordis-plugin-loader": "1.2.0-alpha.1",
-    "@deepseek-ai/cosmokit": "1.10.0-alpha.1",
-    "@deepseek-ai/dsh-app-boot": "0.2.3-alpha.2",
-    "@deepseek-ai/dsh-client-store": "0.2.3-alpha.2",
-    "@deepseek-ai/dsh-client-ui-primitives": "0.2.3-alpha.2",
-    "@deepseek-ai/dsh-config-editor": "0.2.3-alpha.2",
-    "@deepseek-ai/dsh-llm": "0.2.3-alpha.2",
-    "@deepseek-ai/dsh-llm-pi-ai": "0.2.3-alpha.2",
-    "@deepseek-ai/dsh-settings": "0.2.3-alpha.2",
-    "@deepseek-ai/dsh-typert-protocol": "0.2.3-alpha.2",
+    "@deepseek-ai/cordis": "4.2.0-alpha.3",
+    "@deepseek-ai/cordis-plugin-group": "1.2.0-alpha.3",
+    "@deepseek-ai/cordis-plugin-include": "1.2.0-alpha.3",
+    "@deepseek-ai/cordis-plugin-loader": "1.2.0-alpha.3",
+    "@deepseek-ai/cosmokit": "1.10.0-alpha.3",
+    "@deepseek-ai/dsh-app-boot": "0.2.3-alpha.4",
+    "@deepseek-ai/dsh-client-store": "0.2.3-alpha.4",
+    "@deepseek-ai/dsh-client-ui-primitives": "0.2.3-alpha.4",
+    "@deepseek-ai/dsh-config-editor": "0.2.3-alpha.4",
+    "@deepseek-ai/dsh-llm": "0.2.3-alpha.4",
+    "@deepseek-ai/dsh-llm-pi-ai": "0.2.3-alpha.4",
+    "@deepseek-ai/dsh-settings": "0.2.3-alpha.4",
+    "@deepseek-ai/dsh-typert-protocol": "0.2.3-alpha.4",
     "@earendil-works/pi-ai": "^1.3.0",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",
-    "@types/node": "^26.6.6",
+    "@types/node": "^26.6.10",
     "@types/react": "18.3.31",
     "@types/react-dom": "18.3.7",
     "@types/semver": "^7.8.0",
-    "@vitest/coverage-v8": "5.1.0",
+    "@vitest/coverage-v8": "5.1.2",
     "es-module-lexer": "3.0.5",
     "jsdom": "^31.0.0",
+    "knip": "^6.51.0",
     "react": "18.3.1",
     "react-dom": "18.3.1",
     "semver": "^7.8.6",
     "typescript": "^7.0.2",
     "ultracite": "^8.3.1",
     "vite-plus": "catalog:",
-    "vitest": "5.1.0",
+    "vitest": "5.1.2",
     "yaml": "2.9.1"
   },
   "peerDependencies": {
@@ -137,12 +140,23 @@
   },
   "icon": "./icon.svg",
   "engines": {
+    "dsh": ">=0.2.1-alpha.1 <0.3.0 || >=0.2.2-0 <0.3.0 || >=0.2.3-alpha.2 <0.2.4-0",
     "node": ">=24"
   },
-  "packageManager": "pnpm@12.16.1",
+  "packageManager": "pnpm@12.26.0",
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"
+    },
+    "compatibility": {
+      "dsh": ">=0.2.1-alpha.1 <0.3.0 || >=0.2.2-0 <0.3.0 || >=0.2.3-alpha.2 <0.2.4-0",
+      "dshReleases": {
+        "0.2.2-rc.5": "compatible",
+        "0.2.3-alpha.2": "compatible",
+        "0.2.3-alpha.3": "unknown",
+        "0.2.3-alpha.4": "compatible"
+      },
+      "node": ">=24"
     },
     "client": {
       "inject": [

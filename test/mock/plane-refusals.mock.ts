@@ -11,8 +11,10 @@
  * never reach the person (`test/mock/refusal-classification.mock.ts` pins that
  * route). On the planes the plugin serves, the turn finishes with the
  * refusal's own code, `FREE_TIER` or `MODEL_UNAVAILABLE`, and the gateway's
- * words and status (none on Google, whose text pi leaves without one;
- * `src/utils/gateway-refusal.ts`).
+ * words and status. The status is the failure's own where the bridge sets it:
+ * alpha's 0.2.3 bridge sets it on every protocol including Google; rc's
+ * 0.2.2 bridge leaves a Google refusal's text without one, so there the
+ * finish carries the code and words alone (`src/utils/gateway-refusal.ts`).
  *
  * The host is tier A with the plugin mounted, as in `plane-dispatch.mock.ts`:
  * each turn goes through the real `LlmRuntime`, the `PlaneAdapter` and pi's
@@ -37,6 +39,7 @@ import {
 import {
   adaptersOf,
   fakeCredentials,
+  forChannel,
   type HostLlm,
   mountTierA,
   type TierA,
@@ -295,10 +298,13 @@ describe("plane refusals · the gateway's five refusal types", () => {
       expect(finish.failure?.code, label).toBe(entry.code);
       expect(finish.failure?.message, label).toContain(entry.type);
       expect(finish.failure?.message, label).toContain(entry.words);
-      // pi's Google text carries no status (a host gap, D26), so a Google
-      // refusal finishes with its code and words and no status.
+      // rc's bridge leaves a Google refusal without a status (a host gap,
+      // D26); alpha's 0.2.3 bridge carries it on the failure itself, and the
+      // reclassified finish keeps it.
       expect(finish.failure?.status, label).toBe(
-        subject.protocol === "google-generative-ai" ? undefined : entry.status
+        subject.protocol === "google-generative-ai"
+          ? forChannel({ alpha: entry.status, rc: undefined })
+          : entry.status
       );
       // One dispatch, no duplicate. This says nothing about retrying: that is
       // dsh-llm-retry's, which tier A does not mount, and it resends only a

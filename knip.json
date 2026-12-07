@@ -1,0 +1,15 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": ["scripts/verify-session-band.ts", "test/e2e/host/probe-plugin.mjs"],
+  "vitest": {
+    "config": [
+      "vite.config.ts",
+      "vitest.e2e.config.ts",
+      "vitest.mock.config.ts"
+    ]
+  },
+  "ignoreDependencies": [
+    "@deepseek-ai/cosmokit",
+    "@deepseek-ai/dsh-client-store"
+  ]
+}

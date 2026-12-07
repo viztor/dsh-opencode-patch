@@ -5,7 +5,7 @@
  * - `rc` is the newest build on the rc line, which the harness publishes
  *   under `next` ahead of `latest` (today `dsh@next`); `alpha` is
  *   `@deepseek-ai/dsh@alpha`. The rc channel runs the host core cordis
- *   4.0.6-alpha.2 and 4.1.0 share; alpha runs 4.2.0-alpha.1, which moved the
+ *   4.0.6-alpha.2 and 4.1.0 share; alpha runs 4.2.0-alpha.3, the line that moved the
  *   root context from `ctx.root` to `Symbol.for("cordis.root")` (the plugin
  *   reads either through `rootOfContext`).
  *   Each record names the `@deepseek-ai` cluster's tag and the cordis family
@@ -108,19 +108,19 @@ export interface ChannelRecord {
 
 export const CHANNELS: Readonly<Record<Channel, ChannelRecord>> = {
   alpha: {
-    cordis: "4.2.0-alpha.1",
-    cosmokit: "1.10.0-alpha.1",
+    cordis: "4.2.0-alpha.3",
+    cosmokit: "1.10.0-alpha.3",
     distTag: "alpha",
-    dsh: "0.2.3-alpha.2",
-    group: "1.2.0-alpha.1",
-    include: "1.2.0-alpha.1",
-    loader: "1.2.0-alpha.1",
+    dsh: "0.2.3-alpha.4",
+    group: "1.2.0-alpha.3",
+    include: "1.2.0-alpha.3",
+    loader: "1.2.0-alpha.3",
     lockfile: "pnpm-lock.yaml",
-    pi: "1.6.0",
-    piFloor: "1.3.0",
-    piRange: "^1.3.0",
-    schemastery: "3.20.0-alpha.1",
-    timer: "1.3.0-alpha.1",
+    pi: "1.8.0",
+    piFloor: "1.8.0",
+    piRange: "^1.8.0",
+    schemastery: "3.20.0-alpha.3",
+    timer: "1.3.0-alpha.3",
   },
   rc: {
     cordis: "4.1.0",
@@ -132,7 +132,7 @@ export const CHANNELS: Readonly<Record<Channel, ChannelRecord>> = {
     include: "1.1.0",
     loader: "1.1.0",
     lockfile: "channels/rc/pnpm-lock.yaml",
-    pi: "1.6.0",
+    pi: "1.8.0",
     piFloor: "1.3.0",
     piRange: "^1.3.0",
     schemastery: "3.19.0",

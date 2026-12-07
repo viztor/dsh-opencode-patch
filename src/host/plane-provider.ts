@@ -16,8 +16,9 @@
  *   (D1). Ids and validation are pi-ai's;
  * - `prepareCall` and `stream` finish a gateway refusal with its own class
  *   (`src/utils/gateway-refusal.ts`), keeping the gateway's words, and its
- *   status except on Google-protocol models, whose failure text carries
- *   none (L2, D26): the
+ *   status where the bridge carries one — the alpha line's does on every
+ *   protocol, Google included; rc's leaves a Google failure without one
+ *   (L2, D26): the
  *   host's classifier reads a 403 as AUTH, and the conversation replaces an
  *   AUTH failure's message with "API key is invalid". Every other chunk is
  *   pi-ai's, passed through as the same object.

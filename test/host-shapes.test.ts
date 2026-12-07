@@ -69,9 +69,10 @@ type ByProtocol = Record<string, { count: number; bases: string[] }>;
 const ZEN_BASE = "https://opencode.ai";
 
 /**
- * F1/F2 on both floors, pi 1.3.0: a model-less plane resolves pi's whole
+ * F1/F2 on rc's floor, pi 1.3.0: a model-less plane resolves pi's whole
  * catalog under the root `/inference(/go)/v1` family. Go gained a Google
- * model on 1.3.0 (F10).
+ * model on 1.3.0 (F10). alpha's floor moved to 1.8.0 with its bridge
+ * (`dsh-llm-pi-ai@0.2.3-alpha.4`), so it runs the `newest` table below.
  */
 const FLOOR_CATALOG: { zen: ByProtocol; go: ByProtocol } = {
   go: {
@@ -98,13 +99,58 @@ const FLOOR_CATALOG: { zen: ByProtocol; go: ByProtocol } = {
 };
 
 /**
- * F1/F2, measured per cell: a model-less plane resolves pi's whole catalog.
- * The bases moved under the plugin from the root `/inference(/go)/v1` on pi
- * 1.3.0 (both channels' floor) to per-protocol roots on 1.5, and the
+ * F1/F2 on the newest pi, 1.8.0: a model-less plane resolves pi's whole
+ * catalog. The bases moved under the plugin from the root
+ * `/inference(/go)/v1` on pi 1.3.0 to per-protocol roots on 1.5, the
  * per-protocol counts moved again on 1.6 (which dropped Zen's
- * `gemini-3-flash`). A pi bump whose catalog moved re-measures the `newest`
- * column in its own pull request, as a reviewed change (CONTRIBUTING, release
- * step 3).
+ * `gemini-3-flash`), and 1.8.0 dropped three completions models on each
+ * plane (Zen 24 → 21, Go 21 → 18). A pi bump whose catalog moved re-measures
+ * this table in its own pull request, as a reviewed change (CONTRIBUTING,
+ * release step 3).
+ */
+const NEWEST_CATALOG: { zen: ByProtocol; go: ByProtocol } = {
+  go: {
+    "anthropic-messages": {
+      bases: [`${ZEN_BASE}/inference/go/anthropic`],
+      count: 6,
+    },
+    "google-generative-ai": {
+      bases: [`${ZEN_BASE}/inference/go/google/v1beta`],
+      count: 1,
+    },
+    "openai-completions": {
+      bases: [`${ZEN_BASE}/inference/go/openai/v1`],
+      count: 18,
+    },
+    "openai-responses": {
+      bases: [`${ZEN_BASE}/inference/go/openai/v1`],
+      count: 5,
+    },
+  },
+  zen: {
+    "anthropic-messages": {
+      bases: [`${ZEN_BASE}/inference/anthropic`],
+      count: 18,
+    },
+    "google-generative-ai": {
+      bases: [`${ZEN_BASE}/inference/google/v1beta`],
+      count: 9,
+    },
+    "openai-completions": {
+      bases: [`${ZEN_BASE}/inference/openai/v1`],
+      count: 21,
+    },
+    "openai-responses": {
+      bases: [`${ZEN_BASE}/inference/openai/v1`],
+      count: 33,
+    },
+  },
+};
+
+/**
+ * The three cells' expectations. alpha's floor pi is its newest today (the
+ * bridge's `^1.8.0` floor is the only 1.8.x there is), so that cell takes the
+ * same table; rc's floor still runs pi 1.3.0.
  */
 const WHOLE_CATALOG: Readonly<
   Record<
@@ -112,45 +158,8 @@ const WHOLE_CATALOG: Readonly<
     { zen: ByProtocol; go: ByProtocol }
   >
 > = {
-  "alpha-floor": FLOOR_CATALOG,
-  newest: {
-    go: {
-      "anthropic-messages": {
-        bases: [`${ZEN_BASE}/inference/go/anthropic`],
-        count: 6,
-      },
-      "google-generative-ai": {
-        bases: [`${ZEN_BASE}/inference/go/google/v1beta`],
-        count: 1,
-      },
-      "openai-completions": {
-        bases: [`${ZEN_BASE}/inference/go/openai/v1`],
-        count: 21,
-      },
-      "openai-responses": {
-        bases: [`${ZEN_BASE}/inference/go/openai/v1`],
-        count: 5,
-      },
-    },
-    zen: {
-      "anthropic-messages": {
-        bases: [`${ZEN_BASE}/inference/anthropic`],
-        count: 18,
-      },
-      "google-generative-ai": {
-        bases: [`${ZEN_BASE}/inference/google/v1beta`],
-        count: 9,
-      },
-      "openai-completions": {
-        bases: [`${ZEN_BASE}/inference/openai/v1`],
-        count: 24,
-      },
-      "openai-responses": {
-        bases: [`${ZEN_BASE}/inference/openai/v1`],
-        count: 33,
-      },
-    },
-  },
+  "alpha-floor": NEWEST_CATALOG,
+  newest: NEWEST_CATALOG,
   "rc-floor": FLOOR_CATALOG,
 };
 
@@ -334,6 +343,9 @@ describe("host · pi-ai's Config (llm-pi-ai/src/config.ts)", () => {
       mode: "normal",
       retryableCodes: [
         "EMPTY_RESPONSE",
+        // The alpha line's bridge (0.2.3) made this retryable; rc's 0.2.2
+        // bridge predates it.
+        ...forChannel({ alpha: ["INVALID_TOOL_ARGUMENTS"], rc: [] }),
         "RATE_LIMIT",
         "SERVER",
         "TIMEOUT",

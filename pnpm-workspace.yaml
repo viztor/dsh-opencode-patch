@@ -6,7 +6,7 @@ allowBuilds:
   protobufjs: false
 catalog:
   vite: npm:@voidzero-dev/vite-plus-core@1.6.0
-  vite-plus: 1.7.0
+  vite-plus: 1.9.0
 # pnpm refuses any version published inside the last 24h (its default
 # `minimumReleaseAge`), and the pi seam this repo follows rides fresh cuts:
 # the 0.2.2-rc.2 cluster the rc lockfile installs was hours old when it was
@@ -46,6 +46,16 @@ minimumReleaseAgeExclude:
   - "@deepseek-ai/dsh-official-bundles@0.2.2-rc.2"
   - "@deepseek-ai/dsh-package-manifest@0.2.2-rc.2"
   - "@deepseek-ai/dsh-settings@0.2.2-rc.2"
+  - "@voidzero-dev/vite-plus-core@8.4.0"
+  - "@voidzero-dev/vite-plus-darwin-arm64@1.9.0"
+  - "@voidzero-dev/vite-plus-darwin-x64@1.9.0"
+  - "@voidzero-dev/vite-plus-linux-arm64-gnu@1.9.0"
+  - "@voidzero-dev/vite-plus-linux-arm64-musl@1.9.0"
+  - "@voidzero-dev/vite-plus-linux-x64-gnu@1.9.0"
+  - "@voidzero-dev/vite-plus-linux-x64-musl@1.9.0"
+  - "@voidzero-dev/vite-plus-win32-arm64-msvc@1.9.0"
+  - "@voidzero-dev/vite-plus-win32-x64-msvc@1.9.0"
+  - vite-plus@1.9.0
 #
 # No pi override and no pi patch (D14''). The pi this install runs is what an
 # npm user of the channel runs: unpatched, at the newest 1.x the bridge's range

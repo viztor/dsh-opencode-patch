@@ -439,7 +439,7 @@ describe("stream-hook · a turn is priced at ITS plane's rate", () => {
       // The hook returns the downstream's value, and the usage is recorded while
       // the stream is consumed.
       for await (const _chunk of result as AsyncGenerator) {
-        void _chunk;
+        // drain the stream so the hook records usage
       }
       expect(
         getSessionUsage(sessionId)?.costUsd,
@@ -487,7 +487,7 @@ describe("stream-hook · a turn is priced at ITS plane's rate", () => {
         usageStream()
       );
       for await (const _chunk of result as AsyncGenerator) {
-        void _chunk;
+        // drain the stream so the hook records usage
       }
     }
     expect(getSessionUsage("s-fallback")?.costUsd).toBe(RATES.zen);
