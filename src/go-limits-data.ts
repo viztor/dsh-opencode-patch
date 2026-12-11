@@ -6,7 +6,7 @@
  * the gateway's models endpoint (`go.monthly_usage`); `pnpm run limits:shim`
  * reports staleness and `--write` rewrites this file.
  *
- * 28 models.
+ * 33 models.
  */
 
 import type { ModelAllowance } from "./go-limits.ts";
@@ -28,24 +28,34 @@ export const GO_MODEL_LIMITS: Readonly<Record<string, ModelAllowance>> = {
     name: "DeepSeek V4.1 Flash 1017",
   },
   "gemini-4-argon": {
-    go: 30,
-    goPlus: 120,
+    go: 15,
+    goPlus: 60,
     name: "Gemini 4 Argon",
   },
-  "glm-5.2": {
-    go: 60,
-    goPlus: 180,
-    name: "GLM-5.2",
+  "gemini-decision-1": {
+    go: 10,
+    goPlus: 40,
+    name: "Gemini Decision 1",
+  },
+  "gemini-embedding-2": {
+    go: 10,
+    goPlus: 40,
+    name: "Gemini Embedding 2",
   },
   "glm-5.3": {
-    go: 500,
-    goPlus: 1000,
+    go: 200,
+    goPlus: 400,
     name: "GLM-5.3",
   },
   "glm-5.3-flash": {
     go: 60,
     goPlus: 180,
     name: "GLM-5.3-Flash",
+  },
+  "glm-5.4": {
+    go: 15,
+    goPlus: 60,
+    name: "GLM-5.4",
   },
   "gpt-5.6-luna": {
     go: 15,
@@ -57,30 +67,30 @@ export const GO_MODEL_LIMITS: Readonly<Record<string, ModelAllowance>> = {
     goPlus: 60,
     name: "GPT-6 Luna",
   },
+  "gpt-6-luna-decision": {
+    go: 10,
+    goPlus: 40,
+    name: "GPT-6 Luna Decision",
+  },
   "grok-4.7": {
     go: 15,
     goPlus: 60,
     name: "Grok 4.7",
-  },
-  hy3: {
-    go: 60,
-    goPlus: 240,
-    name: "Hy3",
   },
   hy4: {
     go: 60,
     goPlus: 240,
     name: "Hy4",
   },
-  "hy4-preview": {
-    go: 30,
-    goPlus: 120,
-    name: "Hy4 preview",
+  "hy4-flash": {
+    go: 100,
+    goPlus: 200,
+    name: "Hy4 flash",
   },
-  "kimi-k2.7-code": {
-    go: 60,
-    goPlus: 180,
-    name: "Kimi K2.7 Code",
+  "jev-1.14": {
+    go: 10,
+    goPlus: 40,
+    name: "Jev 1.14",
   },
   "kimi-k3": {
     go: 15,
@@ -88,14 +98,14 @@ export const GO_MODEL_LIMITS: Readonly<Record<string, ModelAllowance>> = {
     name: "Kimi K3",
   },
   "kimi-k3.1-pro": {
-    go: 15,
-    goPlus: 60,
+    go: 60,
+    goPlus: 120,
     name: "Kimi K3.1 Pro",
   },
-  "longcat-2.0": {
+  "longcat-2.5": {
     go: 60,
     goPlus: 240,
-    name: "LongCat-2.0",
+    name: "LongCat-2.5",
   },
   "mimo-v2.6-flash": {
     go: 60,
@@ -117,6 +127,11 @@ export const GO_MODEL_LIMITS: Readonly<Record<string, ModelAllowance>> = {
     goPlus: 80,
     name: "MiniMax M3.1 Flash",
   },
+  "minimax-m4": {
+    go: 15,
+    goPlus: 60,
+    name: "MiniMax M4",
+  },
   "muse-spark-1.2-contributor": {
     go: 60,
     goPlus: 120,
@@ -126,6 +141,11 @@ export const GO_MODEL_LIMITS: Readonly<Record<string, ModelAllowance>> = {
     go: 60,
     goPlus: 120,
     name: "Muse Spark 1.3 Contributor",
+  },
+  "qwen3-embedding-8b": {
+    go: 10,
+    goPlus: 40,
+    name: "Qwen3 Embedding 8B",
   },
   "qwen3.7-plus": {
     go: 60,
@@ -147,9 +167,14 @@ export const GO_MODEL_LIMITS: Readonly<Record<string, ModelAllowance>> = {
     goPlus: 60,
     name: "Qwen4 Max",
   },
-  "step-5-preview": {
-    go: 15,
-    goPlus: 60,
-    name: "Step 5 Preview",
+  "step-5": {
+    go: 60,
+    goPlus: 180,
+    name: "Step 5",
+  },
+  "text-embedding-3-small": {
+    go: 10,
+    goPlus: 40,
+    name: "text-embedding-3-small",
   },
 };
