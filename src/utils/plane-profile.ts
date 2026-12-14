@@ -228,7 +228,8 @@ const checkRoute = (
   const { headers } = source;
   if (headers !== undefined) {
     if (!isRecord(headers)) {
-      return fail("headers must be a dict of strings");
+      fail("headers must be a dict of strings");
+      return;
     }
     for (const [name, value] of Object.entries(headers)) {
       try {
